@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>King Arthur Shall Come Again — Julie Ricks</title>
+<meta name="description" content="An interactive journey through Julie Ricks' Honors thesis on geography, religion, and education in the Arthurian tradition." />
+
+<!-- Period-appropriate display + text serif. Online: renders Cormorant / EB Garamond.
+     Offline: degrades gracefully to the system serif stack defined in CSS. -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+
+<style>
+  /* ============================================================
+     King Arthur Shall Come Again — a story-map of Julie's thesis
+     Theme: locked dark "twilight & mist". Parchment is a *material*
+     for her prose, never a second page theme. Single accent: gilt.
+     ============================================================ */
+
+  :root{
+    --ink:        #12161d;   /* base night */
+    --ink-2:      #0c0f15;   /* deeper */
+    --night:      #19232e;   /* blue-teal night */
+    --night-2:    #20303a;
+    --vellum:     #e9e0cf;   /* body text on dark */
+    --vellum-dim: #b7b3a4;
+    --muted:      #8b94a0;
+    --gold:       #c9a14a;   /* THE accent — locked, used everywhere */
+    --gold-soft:  #e0c581;
+    --gold-deep:  #9c7c34;
+    --parchment:  #ece2cd;   /* prose panel material */
+    --parchment-2:#e3d7bd;
+    --parch-ink:  #2c2519;   /* text on parchment */
+    --parch-dim:  #5d5340;
+    --rule:       rgba(201,161,74,.34);
+    --maxw:       1180px;
+    --r:          3px;       /* shape lock: crisp, near-square edges */
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    background:var(--ink-2);
+    color:var(--vellum);
+    font-family:"EB Garamond","Iowan Old Style","Hoefler Text",Garamond,Georgia,serif;
+    font-size:clamp(17px,1.05vw + 13px,21px);
+    line-height:1.72;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.display{
+    font-family:"Cormorant Garamond","Iowan Old Style",Garamond,Georgia,serif;
+    font-weight:500;
+    line-height:1.05;
+    letter-spacing:.002em;
+  }
+  a{ color:var(--gold-soft); }
+  img{ display:block; max-width:100%; }
+
+  /* page-grain: fixed, pointer-none — never on a scrolling container */
+  .grain{
+    position:fixed; inset:0; z-index:60; pointer-events:none; opacity:.05;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    mix-blend-mode:overlay;
+  }
+
+  /* scroll progress — driven by CSS scroll-timeline, no JS scroll listener */
+  .progress{
+    position:fixed; top:0; left:0; height:2px; width:100%; z-index:70;
+    transform-origin:0 50%; transform:scaleX(0);
+    background:linear-gradient(90deg,var(--gold-deep),var(--gold-soft));
+    box-shadow:0 0 12px rgba(201,161,74,.6);
+  }
+  @supports (animation-timeline: scroll()){
+    .progress{ animation:growx linear; animation-timeline:scroll(root); }
+  }
+  @keyframes growx{ from{transform:scaleX(0)} to{transform:scaleX(1)} }
+
+  .wrap{ max-width:var(--maxw); margin:0 auto; padding:0 28px; }
+
+  /* ---------- shared section rhythm (airy / gallery density) ---------- */
+  section{ position:relative; }
+  .chapter{ padding:clamp(86px,13vh,150px) 0; }
+  .label{
+    font-family:"EB Garamond",Garamond,Georgia,serif;
+    font-size:.74rem; letter-spacing:.34em; text-transform:uppercase;
+    color:var(--gold); font-style:normal;
+  }
+  .label .num{ color:var(--gold-deep); margin-right:.9em; }
+
+  /* ============================ HERO ============================ */
+  .hero{
+    position:relative; min-height:100dvh; display:flex; align-items:flex-end;
+    overflow:hidden;
+  }
+  .hero__bg{
+    position:absolute; inset:-6% -2% -2% -2%; background-size:cover;
+    background-position:center 38%;
+    background-image:url("assets/places/hero-tor-dawn.jpg");
+    will-change:transform;
+  }
+  .hero__veil{
+    position:absolute; inset:0;
+    background:
+      radial-gradient(120% 90% at 50% 8%, rgba(12,15,21,0) 30%, rgba(12,15,21,.55) 78%, rgba(12,15,21,.92) 100%),
+      linear-gradient(180deg, rgba(12,15,21,.42) 0%, rgba(12,15,21,.05) 28%, rgba(12,15,21,.25) 55%, rgba(12,15,21,.96) 100%);
+  }
+  .hero__inner{ position:relative; z-index:2; width:100%; padding-bottom:clamp(48px,9vh,108px); }
+  .hero__ey{ margin:0 0 26px; }
+  .hero h1{
+    margin:0;
+    font-size:clamp(3rem,9.2vw,8.2rem);
+    font-weight:500;
+    color:#f5edda;
+    text-shadow:0 2px 40px rgba(0,0,0,.5);
+  }
+  .hero h1 em{ font-style:italic; color:var(--gold-soft); }
+  .hero__sub{
+    margin:.55em 0 0; max-width:30ch;
+    font-size:clamp(1.05rem,2vw,1.5rem); color:var(--vellum);
+    font-style:italic; letter-spacing:.01em;
+  }
+  .hero__by{
+    margin:2.1em 0 0; display:flex; align-items:center; gap:18px;
+    font-size:1.02rem; letter-spacing:.05em; color:var(--vellum-dim);
+  }
+  .hero__by b{ color:#f3ead6; font-weight:500; letter-spacing:.13em;
+    font-family:"Cormorant Garamond",Garamond,serif; font-size:1.35rem; }
+  .hero__by .ln{ flex:0 0 56px; height:1px; background:var(--rule); }
+
+  /* ============================ PROLOGUE ============================ */
+  .prologue{ background:linear-gradient(180deg,var(--ink-2),var(--ink) 50%,var(--night) 100%); }
+  .lead{
+    font-family:"Cormorant Garamond",Garamond,serif;
+    font-weight:400; font-size:clamp(1.7rem,3.6vw,3rem); line-height:1.28;
+    color:#efe6d2; max-width:20ch;
+  }
+  .prose-col{ max-width:38ch; margin-left:auto; color:var(--vellum); }
+  .prose-col p{ margin:0 0 1.1em; }
+  .firstline{ display:block; }
+  .byline-her{
+    margin-top:1.4em; font-style:italic; color:var(--gold-soft);
+    font-size:.95rem; letter-spacing:.04em;
+  }
+
+  /* a passage in HER voice, set as a luminous vellum block */
+  .verse{
+    font-family:"Cormorant Garamond",Garamond,serif;
+    font-weight:400; font-style:italic;
+    font-size:clamp(1.5rem,3.1vw,2.5rem); line-height:1.34;
+    color:#f0e7d2; max-width:24ch;
+  }
+
+  /* ============================ MAP ============================ */
+  .map-sec{ background:radial-gradient(120% 100% at 50% 0%, var(--night-2), var(--ink) 70%); }
+  .map-head{ text-align:center; max-width:30ch; margin:0 auto clamp(34px,5vh,60px); }
+  .map-head h2{ font-size:clamp(2.2rem,5vw,3.8rem); color:#f1e8d4; margin:.2em 0 .35em; }
+  .map-head p{ color:var(--vellum-dim); font-style:italic; margin:0; }
+
+  .map-stage{ perspective:1500px; display:flex; justify-content:center; padding:0 10px; }
+  .map-plane{
+    position:relative; width:min(500px,90vw); aspect-ratio:2002/2431;
+    transform-style:preserve-3d;
+    transform:rotateX(26deg) rotateZ(0deg);
+    transition:transform .5s cubic-bezier(.16,1,.3,1);
+  }
+  .map-card{
+    position:absolute; inset:0; border-radius:var(--r); overflow:hidden;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.35) inset,
+      0 46px 90px -34px rgba(0,0,0,.85),
+      0 10px 34px rgba(0,0,0,.5);
+  }
+  .map-card::before{ /* gilt frame */
+    content:""; position:absolute; inset:7px; z-index:3; pointer-events:none;
+    border:1px solid rgba(201,161,74,.55); border-radius:2px;
+    box-shadow:0 0 0 1px rgba(60,46,18,.4);
+  }
+  .map-img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+    /* age the modern relief map into something that belongs on parchment */
+    filter:sepia(.5) saturate(.72) contrast(1.04) brightness(1.04);
+  }
+  .map-aged{ position:absolute; inset:0; mix-blend-mode:multiply; pointer-events:none;
+    background:
+      radial-gradient(120% 100% at 50% 40%, rgba(236,226,205,0) 45%, rgba(150,116,52,.35) 100%),
+      radial-gradient(40% 30% at 82% 88%, rgba(120,92,40,.45), transparent 60%),
+      radial-gradient(46% 34% at 12% 92%, rgba(120,92,40,.35), transparent 60%); }
+  .map-grain{ position:absolute; inset:0; pointer-events:none; opacity:.5; mix-blend-mode:soft-light;
+    background:linear-gradient(105deg, rgba(255,250,235,.5), rgba(120,92,40,.2) 60%, rgba(255,250,235,.4)); }
+
+  /* markers stand up off the parchment in 3D */
+  .pin{ position:absolute; transform:translate(-50%,-100%); cursor:pointer;
+    transform-style:preserve-3d; }
+  .pin__stem{ position:absolute; left:50%; bottom:0; width:2px; height:0;
+    background:linear-gradient(var(--gold-soft),rgba(156,124,52,.2));
+    transform:translateX(-50%); }
+  .pin__dot{
+    position:relative; width:20px; height:20px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #ffe9b0, var(--gold) 52%, var(--gold-deep));
+    box-shadow:0 0 0 2px rgba(58,44,18,.85), 0 0 0 5px rgba(201,161,74,.35), 0 6px 14px rgba(0,0,0,.45);
+    transition:transform .35s cubic-bezier(.16,1,.3,1), box-shadow .35s;
+  }
+  .pin__dot::after{ content:""; position:absolute; inset:-5px; border-radius:50%;
+    border:1.5px solid rgba(156,124,52,.9); animation:halo 3.4s ease-in-out infinite; }
+  @keyframes halo{ 0%,100%{transform:scale(1);opacity:.8} 50%{transform:scale(1.7);opacity:0} }
+  .pin__label{
+    position:absolute; left:50%; bottom:calc(100% + 11px); transform:translateX(-50%);
+    white-space:nowrap; font-family:"Cormorant Garamond",Garamond,serif; font-weight:600;
+    font-size:1.16rem; color:#2a2008; letter-spacing:.01em;
+    text-shadow:0 0 3px rgba(255,251,240,1), 0 1px 2px rgba(255,251,240,1), 0 0 8px rgba(255,251,240,.9);
+    pointer-events:none;
+  }
+  .pin__sub{ display:block; font-family:"EB Garamond",serif; font-style:italic; font-weight:400;
+    font-size:.7rem; letter-spacing:.16em; text-transform:uppercase; color:var(--gold-deep);
+    text-shadow:0 0 3px rgba(255,251,240,1), 0 1px 1px rgba(255,251,240,1);
+    margin-top:1px; opacity:0; transition:opacity .3s; }
+  .pin:hover .pin__sub, .pin:focus-visible .pin__sub{ opacity:1; }
+  .pin:hover .pin__dot, .pin:focus-visible .pin__dot{
+    transform:translateY(-12px) scale(1.18);
+    box-shadow:0 0 0 6px rgba(201,161,74,.28), 0 18px 26px rgba(0,0,0,.6);
+  }
+  .pin:focus-visible{ outline:none; }
+  /* keep the two neighbouring labels from colliding */
+  .pin--left .pin__label{ left:auto; right:50%; transform:translateX(-10px); text-align:right; }
+  .pin--right .pin__label{ left:50%; transform:translateX(10px); text-align:left; }
+  .pin--below .pin__label{ bottom:auto; top:calc(100% + 12px); }
+  .pin--left .pin__sub, .pin--right .pin__sub{ }
+  .pin__thumb{
+    position:absolute; left:50%; bottom:calc(100% + 44px); transform:translateX(-50%) scale(.9);
+    width:148px; height:96px; border-radius:var(--r); overflow:hidden;
+    border:1px solid var(--rule); box-shadow:0 18px 40px rgba(0,0,0,.6);
+    opacity:0; pointer-events:none; transition:opacity .3s, transform .3s;
+    background-size:cover; background-position:center;
+  }
+  .pin:hover .pin__thumb, .pin:focus-visible .pin__thumb{ opacity:1; transform:translateX(-50%) scale(1); }
+  .map-hint{ text-align:center; color:var(--muted); font-style:italic; font-size:.92rem;
+    margin-top:clamp(26px,4vh,42px); letter-spacing:.02em; }
+
+  /* ============================ CHAPTERS (places) ============================ */
+  .place{ position:relative; }
+  .place__cover{ position:relative; min-height:78vh; display:flex; align-items:flex-end;
+    overflow:hidden; }
+  .place__img{ position:absolute; inset:-8% 0 0; background-size:cover; background-position:center;
+    will-change:transform; }
+  .place__img::after{ content:""; position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(12,15,21,.35) 0%, rgba(12,15,21,.1) 40%, rgba(12,15,21,.85) 100%); }
+  .place__head{ position:relative; z-index:2; width:100%; padding:0 0 clamp(34px,6vh,64px); }
+  .place__name{ font-size:clamp(2.6rem,7.5vw,6rem); color:#f4ebd7; margin:.1em 0 0;
+    text-shadow:0 2px 30px rgba(0,0,0,.55); }
+  .place__name em{ font-style:italic; color:var(--gold-soft); }
+  .place__tag{ margin:.5em 0 0; color:var(--vellum); font-style:italic; max-width:34ch;
+    font-size:clamp(1.05rem,1.6vw,1.35rem); }
+
+  .place__body{ background:var(--ink); }
+  .grid-2{ display:grid; grid-template-columns:1fr; gap:clamp(34px,5vw,72px); align-items:start; }
+  @media(min-width:880px){
+    .grid-2{ grid-template-columns:1.05fr .95fr; }
+    .grid-2.flip{ grid-template-columns:.95fr 1.05fr; }
+  }
+
+  /* parchment page — her words, the illuminated manuscript leaf */
+  .leaf{
+    position:relative; background:
+      linear-gradient(180deg,var(--parchment),var(--parchment-2));
+    color:var(--parch-ink); border-radius:var(--r);
+    padding:clamp(30px,3.4vw,52px) clamp(28px,3.2vw,52px);
+    box-shadow:0 30px 70px -34px rgba(0,0,0,.85), 0 1px 0 rgba(255,255,255,.4) inset;
+  }
+  .leaf::before{ content:""; position:absolute; inset:9px; border:1px solid rgba(120,92,40,.28);
+    border-radius:2px; pointer-events:none; }
+  .leaf p{ margin:0 0 1.05em; }
+  .leaf p:last-child{ margin-bottom:0; }
+  .leaf .drop::first-letter{
+    font-family:"Cormorant Garamond",Garamond,serif; font-weight:600;
+    font-size:3.5em; line-height:.78; float:left; padding:.06em .12em 0 0;
+    color:var(--gold-deep);
+  }
+  .src{ display:block; margin-top:1.3em; font-style:italic; color:var(--parch-dim);
+    font-size:.86rem; letter-spacing:.04em; }
+
+  .aside h3{ font-size:clamp(1.7rem,3vw,2.5rem); color:#efe6d2; margin:.1em 0 .6em; }
+  .aside h3 em{ font-style:italic; color:var(--gold-soft); }
+  .aside p{ color:var(--vellum); margin:0 0 1em; }
+  .aside .label{ margin-bottom:1.1em; display:block; }
+
+  /* big pull-quote band */
+  .pull{ padding:clamp(70px,11vh,130px) 0; text-align:center; }
+  .pull blockquote{ margin:0 auto; max-width:21ch;
+    font-family:"Cormorant Garamond",Garamond,serif; font-weight:400; font-style:italic;
+    font-size:clamp(1.9rem,4.6vw,3.4rem); line-height:1.26; color:#f2e9d4; }
+  .pull .qmark{ display:block; color:var(--gold); font-size:2.4em; line-height:0; height:.5em; opacity:.5; }
+  .pull cite{ display:block; margin-top:1.1em; font-style:normal; color:var(--gold-soft);
+    font-size:.82rem; letter-spacing:.22em; text-transform:uppercase; }
+
+  /* a thin gilt divider with mist */
+  .mistband{ position:relative; height:120px; overflow:hidden; }
+  .mistband .m{ position:absolute; inset:0; background-repeat:repeat-x; background-size:auto 100%;
+    opacity:.5; }
+
+  /* ============================ TWO BOOKS ============================ */
+  .books{ background:linear-gradient(180deg,var(--ink),var(--night)); }
+  .book-grid{ display:grid; grid-template-columns:1fr; gap:34px; }
+  @media(min-width:820px){ .book-grid{ grid-template-columns:1fr 1fr; gap:clamp(28px,4vw,56px);} }
+  .book{ border-top:2px solid var(--rule); padding-top:26px; }
+  .book .yr{ color:var(--gold); letter-spacing:.2em; font-size:.78rem; text-transform:uppercase; }
+  .book h3{ font-size:clamp(1.7rem,3.2vw,2.6rem); margin:.25em 0 .15em; color:#f0e7d2; }
+  .book h3 em{ font-style:italic; }
+  .book .who{ color:var(--vellum-dim); font-style:italic; margin:0 0 1em; }
+  .book p{ color:var(--vellum); margin:0; }
+
+  /* ============================ CLASSROOM ============================ */
+  .class{ background:radial-gradient(110% 90% at 50% 100%, var(--night-2), var(--ink-2) 72%); }
+  .class-intro{ max-width:34ch; }
+  .class-intro h2{ font-size:clamp(2.2rem,5vw,3.6rem); color:#f1e8d4; margin:.2em 0 .5em; }
+  .class-intro h2 em{ font-style:italic; color:var(--gold-soft); }
+  .eu{ display:flex; flex-wrap:wrap; gap:14px; margin:1.6em 0 0; }
+  .eu span{ border:1px solid var(--rule); border-radius:999px; padding:.5em 1.1em;
+    color:var(--gold-soft); font-size:.92rem; font-style:italic; }
+  .slides{ margin-top:clamp(40px,6vh,72px);
+    display:grid; grid-template-columns:repeat(2,1fr); gap:clamp(16px,2.4vw,34px); }
+  @media(min-width:760px){ .slides{ grid-template-columns:repeat(3,1fr);} }
+  .slide{ position:relative; border-radius:var(--r); overflow:hidden; cursor:zoom-in;
+    border:1px solid rgba(201,161,74,.28); background:#cfc4ab;
+    box-shadow:0 18px 40px -22px rgba(0,0,0,.9);
+    transition:transform .4s cubic-bezier(.16,1,.3,1), box-shadow .4s; }
+  .slide img{ width:100%; height:100%; object-fit:cover; aspect-ratio:4/3; }
+  .slide:nth-child(odd){ transform:rotate(-.9deg); }
+  .slide:nth-child(even){ transform:rotate(.8deg); }
+  .slide:hover{ transform:rotate(0deg) translateY(-6px) scale(1.02); box-shadow:0 30px 50px -22px rgba(0,0,0,.9); z-index:3; }
+  .class-note{ margin-top:clamp(34px,5vh,56px); max-width:52ch; }
+  .class-note p{ color:var(--vellum); font-style:italic; }
+
+  /* ============================ EPILOGUE ============================ */
+  .epi{ position:relative; min-height:100dvh; display:flex; align-items:center;
+    text-align:center; overflow:hidden; }
+  .epi__bg{ position:absolute; inset:-6% 0; background-size:cover; background-position:center 60%;
+    background-image:url("assets/places/avalon-mist.jpg"); will-change:transform; }
+  .epi__veil{ position:absolute; inset:0;
+    background:radial-gradient(90% 80% at 50% 50%, rgba(12,15,21,.35), rgba(12,15,21,.86) 75%, var(--ink-2)); }
+  .epi__inner{ position:relative; z-index:2; }
+  .epi .latin{ font-style:italic; color:var(--gold-soft); letter-spacing:.06em;
+    font-size:clamp(1.1rem,2vw,1.5rem); margin:0 0 .6em; }
+  .epi h2{ font-size:clamp(2.4rem,7vw,5.4rem); color:#f5edda; margin:0 auto .5em; max-width:16ch; }
+  .epi h2 em{ font-style:italic; color:var(--gold-soft); }
+  .epi__wish{ max-width:40ch; margin:0 auto; color:var(--vellum); font-style:italic;
+    font-size:clamp(1.1rem,1.8vw,1.4rem); }
+  .ded{ margin-top:clamp(48px,8vh,90px); }
+  .ded .ln{ width:64px; height:1px; background:var(--rule); margin:0 auto 26px; }
+  .ded .her{ font-family:"Cormorant Garamond",Garamond,serif; font-style:italic;
+    font-size:clamp(1.4rem,3vw,2.1rem); color:#efe6d2; max-width:24ch; margin:0 auto; }
+  .ded .her small{ display:block; font-size:.62em; color:var(--gold-soft); letter-spacing:.1em;
+    margin-top:.7em; font-style:normal; }
+  .ded .from{ margin-top:2.2em; color:var(--vellum-dim); font-style:italic; font-size:1rem; }
+
+  /* ============================ COLOPHON ============================ */
+  .colophon{ background:var(--ink-2); border-top:1px solid rgba(201,161,74,.18);
+    padding:clamp(48px,7vh,80px) 0; color:var(--muted); font-size:.86rem; }
+  .colophon .wrap{ display:grid; gap:30px; grid-template-columns:1fr; }
+  @media(min-width:760px){ .colophon .wrap{ grid-template-columns:1.4fr 1fr; } }
+  .colophon h4{ font-family:"EB Garamond",serif; text-transform:uppercase; letter-spacing:.22em;
+    font-size:.72rem; color:var(--gold); margin:0 0 1em; font-weight:400; }
+  .colophon p{ margin:0 0 .8em; line-height:1.6; }
+  .colophon .cite{ color:var(--vellum-dim); font-style:italic; }
+  .colophon ul{ margin:0; padding:0; list-style:none; }
+  .colophon li{ margin:0 0 .45em; }
+  .colophon a{ color:var(--gold-soft); text-decoration:none; border-bottom:1px solid transparent; }
+  .colophon a:hover{ border-bottom-color:var(--rule); }
+
+  /* ============================ LIGHTBOX ============================ */
+  .lb{ position:fixed; inset:0; z-index:90; display:none; place-items:center;
+    background:rgba(8,10,14,.92); padding:5vh 5vw; cursor:zoom-out; }
+  .lb.open{ display:grid; }
+  .lb img{ max-width:100%; max-height:90vh; border:1px solid var(--rule);
+    box-shadow:0 30px 80px rgba(0,0,0,.7); }
+
+  /* ============================ REVEAL ANIMATION ============================ */
+  .reveal{ opacity:0; transform:translateY(26px); }
+  .reveal.in{ opacity:1; transform:none; transition:opacity 1s cubic-bezier(.16,1,.3,1), transform 1s cubic-bezier(.16,1,.3,1); }
+  .reveal.d1{ transition-delay:.12s; }
+  .reveal.d2{ transition-delay:.24s; }
+  .reveal.d3{ transition-delay:.36s; }
+
+  /* gentle parallax via scroll-driven animation (no scroll listeners) */
+  @supports (animation-timeline: view()){
+    @media (prefers-reduced-motion: no-preference){
+      .parallax{ animation:rise linear both; animation-timeline:view(); animation-range:entry 0% exit 100%; }
+      @keyframes rise{ from{ transform:translateY(-7%);} to{ transform:translateY(7%);} }
+    }
+  }
+
+  /* ============================ REDUCED MOTION ============================ */
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    *,*::after,*::before{ animation:none !important; transition:none !important; }
+    .reveal{ opacity:1 !important; transform:none !important; }
+    .map-plane{ transform:rotateX(22deg) !important; }
+  }
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" aria-hidden="true"></div>
+
+<!-- ============================ COVER ============================ -->
+<header class="hero" id="top">
+  <div class="hero__bg" id="heroBg" aria-hidden="true"></div>
+  <div class="hero__veil" aria-hidden="true"></div>
+  <div class="hero__inner wrap">
+    <p class="hero__ey label">An Honors Thesis &nbsp;·&nbsp; The University of Texas at Austin</p>
+    <h1>King Arthur<br>Shall <em>Come Again</em></h1>
+    <p class="hero__sub">Geography, religion, and education in the Arthurian tradition.</p>
+    <p class="hero__by"><span class="ln" aria-hidden="true"></span> A thesis by <b>Julie Ricks</b> &nbsp;·&nbsp; May 2020</p>
+  </div>
+</header>
+
+<!-- ============================ PROLOGUE ============================ -->
+<section class="prologue chapter">
+  <div class="wrap grid-2">
+    <div class="reveal">
+      <p class="label" style="margin-bottom:28px"><span class="num">I</span>Where it began</p>
+      <p class="lead">The journey to this thesis began long before she first opened her copy of <em>Le&nbsp;Morte&nbsp;Darthur</em>.</p>
+    </div>
+    <div class="prose-col reveal d1">
+      <p class="verse">&ldquo;As a child, I was fascinated by magic and the unknown. I searched for fairies in my backyard, researched the Loch Ness monster in my free time, and read every fantasy book I could find.&rdquo;</p>
+      <p class="byline-her">— Julie Ricks, Introduction</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ MAP ============================ -->
+<section class="map-sec chapter" id="map">
+  <div class="wrap">
+    <div class="map-head reveal">
+      <p class="label"><span class="num">II</span>The Map</p>
+      <h2>The Country of the <em>Once and Future King</em></h2>
+      <p>Three places where the legend stepped out of the page and into the land. Touch a light to travel there.</p>
+    </div>
+
+    <div class="map-stage reveal d1">
+      <div class="map-plane" id="mapPlane">
+        <div class="map-card">
+          <img class="map-img" src="assets/places/england-relief.jpg" alt="Relief map of England, showing the locations of Tintagel in Cornwall, Glastonbury in Somerset, and Stonehenge in Wiltshire">
+          <div class="map-aged" aria-hidden="true"></div>
+          <div class="map-grain" aria-hidden="true"></div>
+        </div>
+        <!-- pins positioned from true lat/long by JS -->
+        <button class="pin pin--left" data-target="#avalon" data-site="glastonbury" data-thumb="assets/places/glastonbury-tor.jpg" id="pin-glastonbury">
+          <span class="pin__thumb"></span>
+          <span class="pin__label">Glastonbury<span class="pin__sub">Isle of Avalon</span></span>
+          <span class="pin__dot"></span>
+        </button>
+        <button class="pin pin--right pin--below" data-target="#stonehenge" data-site="stonehenge" data-thumb="assets/places/stonehenge-solstice.jpg" id="pin-stonehenge">
+          <span class="pin__thumb"></span>
+          <span class="pin__label">Stonehenge<span class="pin__sub">The Standing Stones</span></span>
+          <span class="pin__dot"></span>
+        </button>
+        <button class="pin" data-target="#glastonbury" data-site="tintagel" data-thumb="assets/places/tintagel.jpg" id="pin-tintagel">
+          <span class="pin__thumb"></span>
+          <span class="pin__label">Tintagel<span class="pin__sub">Arthur&rsquo;s Birthplace</span></span>
+          <span class="pin__dot"></span>
+        </button>
+      </div>
+    </div>
+    <p class="map-hint reveal">&ldquo;I read <em>Le Morte Darthur</em> and <em>The Mists of Avalon</em> while sitting on the soil their protagonists would have traversed.&rdquo;</p>
+  </div>
+</section>
+
+<!-- ============================ GLASTONBURY ============================ -->
+<article class="place" id="glastonbury">
+  <div class="place__cover">
+    <div class="place__img parallax" style="background-image:url('assets/places/glastonbury-tor.jpg')" aria-hidden="true"></div>
+    <div class="place__head wrap reveal">
+      <p class="label"><span class="num">III</span>Somerset, England</p>
+      <h1 class="place__name">Glastonbury</h1>
+      <p class="place__tag">A town where literature, spirituality, and identity grew inseparable from the soil.</p>
+    </div>
+  </div>
+  <div class="place__body chapter">
+    <div class="wrap grid-2">
+      <div class="leaf reveal">
+        <p class="drop">&ldquo;I felt the mysticism of Glastonbury. It was incredible to have the opportunity to walk into some of the most important locations in Arthurian legend. Our guide&rsquo;s description of the bones found in the gravesite was exciting, and I started to wonder whether King Arthur really could have been buried there.&rdquo;</p>
+        <p>&ldquo;I wanted to believe the legend, and I was almost willing to let myself&hellip; until I was reminded of the monetary advantages that came to the Abbey with the discovery. Then, I just had to laugh and once again admire the power of the Arthurian myth. It has saved abbeys, validated rulers&rsquo; positions, shaped a nation, and inspired popular culture for hundreds of years.&rdquo;</p>
+        <span class="src">— From her travel journal, quoted in the thesis</span>
+      </div>
+      <div class="aside reveal d1">
+        <span class="label">The living town</span>
+        <h3>Where the <em>Goddess</em> is still honoured</h3>
+        <p>In the streets of Glastonbury she found incense and tarot readers, and a New Age spirituality rooted in ancient Celtic religion. Each summer the town holds its Goddess Conference: a nine-day celebration that, in 2003, was themed around the &ldquo;Nine Morgens&rdquo; who rule the Isle of Avalon.</p>
+        <p>The most famous of them is Morgen la Fey. The legend had not faded into history. It had become a faith, and a festival, and an identity.</p>
+      </div>
+    </div>
+  </div>
+</article>
+
+<!-- pull-quote band -->
+<section class="pull" style="background:var(--ink);">
+  <div class="wrap reveal">
+    <blockquote>
+      <span class="qmark" aria-hidden="true">&ldquo;</span>
+      That which we choose to study and believe shapes our reality and alters our physical landscape.
+      <cite>The thesis of the thesis</cite>
+    </blockquote>
+  </div>
+</section>
+
+<!-- ============================ STONEHENGE ============================ -->
+<article class="place" id="stonehenge">
+  <div class="place__cover">
+    <div class="place__img parallax" style="background-image:url('assets/places/stonehenge-solstice.jpg')" aria-hidden="true"></div>
+    <div class="place__head wrap reveal">
+      <p class="label"><span class="num">IV</span>Wiltshire, England</p>
+      <h1 class="place__name">Stonehenge</h1>
+      <p class="place__tag">According to legend, the monument was raised by Merlin himself.</p>
+    </div>
+  </div>
+  <div class="place__body chapter">
+    <div class="wrap grid-2 flip">
+      <div class="aside reveal">
+        <span class="label">The longest day</span>
+        <h3>Ten thousand at the <em>solstice</em></h3>
+        <p>On the seasonal solstices, thousands travel to the stones to watch the sun rise and renew their connection to the natural world. In June 2019, CNN reported, up to ten thousand visitors were expected for the summer solstice alone.</p>
+        <p>Among the believers is a man who has legally taken the name King Arthur Pendragon, calling himself the &ldquo;political-warrior arm of the druid movement&rdquo; — chivalry and druidism in one figure, complete with a motorcycle and court dates over the parking prices at the stones.</p>
+      </div>
+      <div class="leaf reveal d1">
+        <p class="drop">&ldquo;In this ancient world, the changing of the seasons and the cyclical nature of growth, death and rebirth were the most essential truths, upon which the balance of life itself was hung.&rdquo;</p>
+        <p>&ldquo;And it&rsquo;s this powerful connection to the pagan past that still draws people to the site today.&rdquo;</p>
+        <span class="src">— O&rsquo;Hare, CNN, quoted in the thesis</span>
+      </div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ AVALON / THE BOOKS ============================ -->
+<article class="place" id="avalon">
+  <div class="place__cover">
+    <div class="place__img parallax" style="background-image:url('assets/places/avalon-mist.jpg')" aria-hidden="true"></div>
+    <div class="place__head wrap reveal">
+      <p class="label"><span class="num">V</span>The Isle in the Mist</p>
+      <h1 class="place__name">Avalon</h1>
+      <p class="place__tag">A place that is everywhere and nowhere — the realm of the fairies, just touching Glastonbury Tor.</p>
+    </div>
+  </div>
+  <div class="place__body chapter">
+    <div class="wrap grid-2">
+      <div class="leaf reveal">
+        <p class="drop">&ldquo;Avalon, the Holy Isle, is now no longer the same island as the Glastonbury where we of the Old Faith once allowed monks to build their chapel and their monastery.&rdquo;</p>
+        <p>Bradley imagines Avalon and Glastonbury as bronze and gold: side by side, but never in the same place unless one is moved first. &ldquo;As men believe,&rdquo; the Merlin says, &ldquo;so their world goes.&rdquo; When Christianity denied the old gods, it drove a wedge between the worlds, pushing the Isle further into the mists.</p>
+        <span class="src">— Marion Zimmer Bradley, The Mists of Avalon, as read in the thesis</span>
+      </div>
+      <div class="aside reveal d1">
+        <span class="label">Two readings of one legend</span>
+        <h3>Where myth becomes <em>map</em></h3>
+        <p>The thesis sets two texts against one another to trace how Arthurian spirituality has shifted across five centuries — and how each version reshaped the England readers believed they lived in.</p>
+        <p>One was written by a professed Christian knight. The other hands the legend to its women, and to the Goddess.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="books chapter" style="padding-top:0;">
+    <div class="wrap book-grid">
+      <div class="book reveal">
+        <span class="yr">c. 1469</span>
+        <h3><em>Le Morte Darthur</em></h3>
+        <p class="who">Sir Thomas Malory</p>
+        <p>The old, foundational telling. Magic and Christianity share dominion over the realm; Merlin counsels archbishops, and a wounded Arthur sails to the vale of Avilion to be healed, asking still for the prayers of God.</p>
+      </div>
+      <div class="book reveal d1">
+        <span class="yr">1983</span>
+        <h3><em>The Mists of Avalon</em></h3>
+        <p class="who">Marion Zimmer Bradley</p>
+        <p>The modern retelling, narrated by Morgaine — Morgan le Fay. A priestess of the Goddess defends the old religion against a rising Christianity. The legend is remade as a story of women, faith, and a vanishing isle.</p>
+      </div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ CLASSROOM ============================ -->
+<section class="class chapter" id="classroom">
+  <div class="wrap">
+    <div class="class-intro reveal">
+      <p class="label"><span class="num">VI</span>The mission</p>
+      <h2>Arthur in <em>her</em> classroom</h2>
+      <p>The thesis was never only about the past. Half of it looks forward: to why, and how, the once and future king belongs in a secondary-school classroom. These are her own teaching materials.</p>
+      <div class="eu" aria-label="Enduring understandings from her lesson plans">
+        <span>Literature can shape human history in powerful ways.</span>
+        <span>Arthurian legend has stood the test of time.</span>
+        <span>Why is the study of literature important?</span>
+      </div>
+    </div>
+
+    <div class="slides reveal d1">
+      <figure class="slide"><img src="assets/classroom/01-intro.jpg" alt="Lesson slide: An Introduction to Arthurian Literature" loading="lazy"></figure>
+      <figure class="slide"><img src="assets/classroom/02-who.jpg" alt="Lesson slide: Who is King Arthur?" loading="lazy"></figure>
+      <figure class="slide"><img src="assets/classroom/03-geoffrey.jpg" alt="Lesson slide: Arthur's life according to Geoffrey of Monmouth" loading="lazy"></figure>
+      <figure class="slide"><img src="assets/classroom/05-geography.jpg" alt="Lesson slide: Geography and Religion in Arthurian Literature" loading="lazy"></figure>
+      <figure class="slide"><img src="assets/classroom/06-mists.jpg" alt="Lesson slide: Geography in The Mists of Avalon" loading="lazy"></figure>
+      <figure class="slide"><img src="assets/classroom/04-discussion.jpg" alt="Lesson slide: Small group discussion questions" loading="lazy"></figure>
+    </div>
+
+    <div class="class-note reveal">
+      <p>&ldquo;Due to the COVID-19 outbreak, I was unable to teach the lessons I designed for my spring 2020 class of AP juniors&hellip; These are brilliant students, and I hope to convert some of my lesson materials into supplemental online modules. I feel certain that they would find Arthur interesting, and appreciate a break from the onslaught of information regarding the current state of the world.&rdquo;</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ EPILOGUE ============================ -->
+<section class="epi" id="epilogue">
+  <div class="epi__bg parallax" aria-hidden="true"></div>
+  <div class="epi__veil" aria-hidden="true"></div>
+  <div class="epi__inner wrap">
+    <div class="reveal">
+      <p class="latin">Rex quondam, rexque futurus</p>
+      <h2>The once and <em>future</em> king</h2>
+      <p class="epi__wish">&ldquo;My sincerest wishes that, in reading my work, you too might come to know the magic of the one true king.&rdquo;</p>
+    </div>
+    <div class="ded reveal d1">
+      <div class="ln" aria-hidden="true"></div>
+      <p class="her">&ldquo;Tommy, thank you for everything. Thank you for believing in me.&rdquo;
+        <small>— from Julie&rsquo;s acknowledgements</small></p>
+      <p class="from">For Julie. Your thesis, brought back to life. With all my love.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ COLOPHON ============================ -->
+<footer class="colophon">
+  <div class="wrap">
+    <div>
+      <h4>About this page</h4>
+      <p class="cite">Ricks, Julie. <em>King Arthur Shall Come Again: Geography, Religion, and Education in Arthurian Tradition.</em> B.A. Honors Thesis, Department of English, The University of Texas at Austin, May 2020. Supervised by Professor Daniel Birkholz.</p>
+      <p>All quoted passages are Julie&rsquo;s own words, or sources cited within her thesis. The lesson slides are her original teaching materials. Everything else is connective tissue, written only to carry you between her words.</p>
+    </div>
+    <div>
+      <h4>Photographs</h4>
+      <ul id="credits">
+        <li>Loading credits&hellip;</li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<!-- lightbox for slides -->
+<div class="lb" id="lightbox" aria-hidden="true"><img alt="" id="lbImg"></div>
+
+<script>
+(function(){
+  "use strict";
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- pins placed from true lat/long over the relief map ----------
+     Bounds of "England relief location map.jpg" (Wikipedia location-map data):
+     top 56N, bottom 49.75N, left 6.75W, right 2E. Equirectangular, so a
+     simple linear interpolation gives pixel-accurate placement. */
+  var BOUNDS = { top:56, bottom:49.75, left:-6.75, right:2 };
+  var SITES = {
+    tintagel:    { lat:50.6682, lng:-4.7596 },
+    glastonbury: { lat:51.1441, lng:-2.6989 },
+    stonehenge:  { lat:51.1789, lng:-1.8262 }
+  };
+  Array.prototype.forEach.call(document.querySelectorAll(".pin"), function(pin){
+    var s = SITES[pin.getAttribute("data-site")];
+    if(s){
+      pin.style.left = ((s.lng - BOUNDS.left)/(BOUNDS.right - BOUNDS.left)*100) + "%";
+      pin.style.top  = ((BOUNDS.top - s.lat)/(BOUNDS.top - BOUNDS.bottom)*100) + "%";
+    }
+    var t = pin.getAttribute("data-thumb"), thumb = pin.querySelector(".pin__thumb");
+    if(thumb && t) thumb.style.backgroundImage = "url('"+t+"')";
+    pin.addEventListener("click", function(){
+      var el = document.querySelector(pin.getAttribute("data-target"));
+      if(el) el.scrollIntoView({behavior: reduce ? "auto":"smooth", block:"start"});
+    });
+  });
+
+  /* ---------- 3D tilt of the map toward the pointer ---------- */
+  var plane = document.getElementById("mapPlane");
+  var stage = plane ? plane.parentElement : null;
+  if(plane && stage && !reduce){
+    var raf = null, tx = 26, tz = 0;
+    stage.addEventListener("pointermove", function(e){
+      var r = stage.getBoundingClientRect();
+      var px = (e.clientX - r.left)/r.width - 0.5;   // -0.5..0.5
+      var py = (e.clientY - r.top)/r.height - 0.5;
+      tx = 26 - py*14;        // tilt up/down around 26deg base
+      tz = px*8;              // gentle yaw
+      if(!raf) raf = requestAnimationFrame(apply);
+    });
+    stage.addEventListener("pointerleave", function(){ tx=26; tz=0; if(!raf) raf=requestAnimationFrame(apply); });
+    function apply(){ raf=null; plane.style.transform = "rotateX("+tx.toFixed(2)+"deg) rotateZ("+tz.toFixed(2)+"deg)"; }
+  }
+
+  /* ---------- hero ken-burns (transform only, reduced-motion safe) ---------- */
+  var heroBg = document.getElementById("heroBg");
+  if(heroBg && !reduce){
+    heroBg.animate(
+      [{transform:"scale(1.0) translateY(0)"},{transform:"scale(1.12) translateY(-2%)"}],
+      {duration:26000, easing:"ease-out", fill:"forwards"}
+    );
+  }
+
+  /* ---------- scroll reveal via IntersectionObserver ---------- */
+  var reveals = document.querySelectorAll(".reveal");
+  if(reduce || !("IntersectionObserver" in window)){
+    reveals.forEach(function(n){ n.classList.add("in"); });
+  } else {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+      });
+    }, {threshold:0.18, rootMargin:"0px 0px -8% 0px"});
+    reveals.forEach(function(n){ io.observe(n); });
+  }
+
+  /* ---------- lightbox for classroom slides ---------- */
+  var lb = document.getElementById("lightbox"), lbImg = document.getElementById("lbImg");
+  document.querySelectorAll(".slide img").forEach(function(img){
+    img.parentElement.addEventListener("click", function(){
+      lbImg.src = img.src; lbImg.alt = img.alt; lb.classList.add("open"); lb.setAttribute("aria-hidden","false");
+    });
+  });
+  lb.addEventListener("click", function(){ lb.classList.remove("open"); lb.setAttribute("aria-hidden","true"); lbImg.src=""; });
+  document.addEventListener("keydown", function(e){ if(e.key==="Escape" && lb.classList.contains("open")) lb.click(); });
+
+  /* ---------- photo credits (inlined) ---------- */
+  var CREDITS = [
+    ["Glastonbury Tor at dawn","Neil Owen","CC BY-SA 2.0"],
+    ["Glastonbury Tor &amp; St Michael&rsquo;s Tower","Marley Sexton","CC0"],
+    ["The Somerset Levels in mist","Neil Owen","CC BY-SA 2.0"],
+    ["Glastonbury Abbey ruins","Nilfanion","CC BY-SA 3.0"],
+    ["Summer solstice sunrise, Stonehenge","Andrew Dunn","CC BY-SA 2.0"],
+    ["View from Tintagel Castle, Cornwall","Terragio67","CC BY-SA 4.0"]
+  ];
+  var ul = document.getElementById("credits");
+  ul.innerHTML = CREDITS.map(function(c){
+    return "<li>"+c[0]+" &middot; <em>"+c[1]+"</em>, "+c[2]+", via Wikimedia Commons</li>";
+  }).join("") + "<li style='margin-top:.8em;opacity:.7'>Used under their respective Creative Commons licenses.</li>";
+})();
+</script>
+</body>
+</html>
